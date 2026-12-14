@@ -52,8 +52,10 @@ impl App {
     }
 
     fn init_snow(&mut self, area: Rect) {
-        for y in 0..area.rows().count() {
-            for x in 0..area.columns().count() {
+        let row_count = area.height as usize;
+        let col_count = area.width as usize;
+        for y in 0..row_count {
+            for x in 0..col_count {
                 if rand::random_ratio(1, 20) {
                     self.snow.push(Snow {
                         x,
@@ -114,11 +116,13 @@ impl App {
 
 impl Widget for &App {
     fn render(self, area: Rect, buf: &mut Buffer) {
+        let row_count = area.height as usize;
+        let col_count = area.width as usize;
         let title = Line::from(" Merry Christmas! ".bold());
 
         let block = Block::new().title_bottom(title.centered());
 
-        let mut tree = (0..area.rows().count() / 2)
+        let mut tree = (0..row_count / 2)
             .map(|r| {
                 let line = vec!["*"; r * 2 + 1];
                 Line::from(
@@ -143,9 +147,9 @@ impl Widget for &App {
             .collect::<Vec<_>>();
 
         tree.append(
-            &mut (0..area.rows().count() / 4)
+            &mut (0..row_count / 4)
                 .map(|_| {
-                    "*".repeat(area.rows().count() / 8)
+                    "*".repeat(row_count / 8)
                         .fg(Color::Rgb(0x55, 0x45, 0x45))
                         .into()
                 })
@@ -154,7 +158,7 @@ impl Widget for &App {
 
         let tree_lines = Text::from(tree);
 
-        let mut snow_buf = vec![vec![' '; area.columns().count()]; area.rows().count()];
+        let mut snow_buf = vec![vec![' '; col_count]; row_count];
         for s in &self.snow {
             let ch = if s.big { '*' } else { '.' };
             if snow_buf.get(s.y).is_some_and(|r| r.get(s.x).is_some()) {
