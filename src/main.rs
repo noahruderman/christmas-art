@@ -7,7 +7,7 @@ use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind};
 use ratatui::{
     DefaultTerminal, Frame,
     buffer::Buffer,
-    layout::Rect,
+    layout::{Rect, Size},
     style::{Color, Style, Stylize},
     text::{Line, Text},
     widgets::{Block, Paragraph, Widget},
@@ -15,8 +15,8 @@ use ratatui::{
 
 #[derive(Debug, Default)]
 struct Snow {
-    x: usize,
-    y: usize,
+    x: u16,
+    y: u16,
     big: bool,
 }
 
@@ -24,6 +24,7 @@ struct Snow {
 pub struct App {
     exit: bool,
     snow: Vec<Snow>,
+    size: Size,
 }
 
 pub struct Tree {}
@@ -31,7 +32,8 @@ pub struct Tree {}
 impl App {
     pub fn run(&mut self, terminal: &mut DefaultTerminal) -> io::Result<()> {
         terminal.autoresize()?;
-        self.init_snow(terminal.get_frame().area());
+        self.size = terminal.size()?;
+        self.init_snow();
 
         let tick_rate = Duration::from_millis(100);
         let mut last_tick = Instant::now();
@@ -41,6 +43,7 @@ impl App {
 
             let timeout = tick_rate.saturating_sub(last_tick.elapsed());
             if !event::poll(timeout)? {
+                self.size = terminal.size()?;
                 self.tick();
                 last_tick = Instant::now();
                 continue;
@@ -51,11 +54,9 @@ impl App {
         Ok(())
     }
 
-    fn init_snow(&mut self, area: Rect) {
-        let row_count = area.height as usize;
-        let col_count = area.width as usize;
-        for y in 0..row_count {
-            for x in 0..col_count {
+    fn init_snow(&mut self) {
+        for y in 0..self.size.height {
+            for x in 0..self.size.width {
                 if rand::random_ratio(1, 20) {
                     self.snow.push(Snow {
                         x,
@@ -102,7 +103,7 @@ impl App {
             }
         }
 
-        for x in 0..200usize {
+        for x in 0..self.size.width {
             if rand::random_ratio(1, 20) {
                 self.snow.push(Snow {
                     x,
@@ -111,6 +112,8 @@ impl App {
                 });
             }
         }
+
+        self.snow.retain(|s| s.y < self.size.height);
     }
 }
 
