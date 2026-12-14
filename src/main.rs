@@ -129,7 +129,7 @@ impl Widget for &App {
                     line.iter()
                         .enumerate()
                         .map(|(c, x)| {
-                            if r % 3 == 2 && c % 3 == 2 && c + 1 < line.len() {
+                            if r % 3 == 2 && c % 3 == 2 {
                                 if rand::random() {
                                     x.yellow().bold()
                                 } else {
@@ -158,22 +158,12 @@ impl Widget for &App {
 
         let tree_lines = Text::from(tree);
 
-        let mut snow_buf = vec![vec![' '; col_count]; row_count];
         for s in &self.snow {
             let ch = if s.big { '*' } else { '.' };
-            if snow_buf.get(s.y).is_some_and(|r| r.get(s.x).is_some()) {
-                snow_buf[s.y][s.x] = ch;
+            if let Some(cell) = buf.cell_mut((s.x as u16, s.y as u16)) {
+                cell.set_char(ch);
             }
         }
-
-        let snow = Text::from(
-            snow_buf
-                .iter()
-                .map(|l| l.iter().collect::<String>().into())
-                .collect::<Vec<_>>(),
-        );
-
-        Paragraph::new(snow).centered().render(area, buf);
 
         Paragraph::new(tree_lines)
             .centered()
