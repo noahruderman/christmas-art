@@ -8,7 +8,7 @@ use ratatui::{
     DefaultTerminal, Frame,
     buffer::Buffer,
     layout::Rect,
-    style::{Color, Stylize},
+    style::{Color, Style, Stylize},
     text::{Line, Text},
     widgets::{Block, Paragraph, Widget},
 };
@@ -116,11 +116,15 @@ impl App {
 
 impl Widget for &App {
     fn render(self, area: Rect, buf: &mut Buffer) {
+        buf.set_style(area, Style::default().bg(Color::Black).fg(Color::White));
         let row_count = area.height as usize;
-        let col_count = area.width as usize;
-        let title = Line::from(" Merry Christmas! ".bold());
 
-        let block = Block::new().title_bottom(title.centered());
+        for s in &self.snow {
+            let ch = if s.big { '*' } else { '.' };
+            if let Some(cell) = buf.cell_mut((s.x as u16, s.y as u16)) {
+                cell.set_char(ch);
+            }
+        }
 
         let mut tree = (0..row_count / 2)
             .map(|r| {
@@ -158,13 +162,8 @@ impl Widget for &App {
 
         let tree_lines = Text::from(tree);
 
-        for s in &self.snow {
-            let ch = if s.big { '*' } else { '.' };
-            if let Some(cell) = buf.cell_mut((s.x as u16, s.y as u16)) {
-                cell.set_char(ch);
-            }
-        }
-
+        let title = Line::from(" Merry Christmas! ".bold());
+        let block = Block::new().title_bottom(title.centered());
         Paragraph::new(tree_lines)
             .centered()
             .block(block)
