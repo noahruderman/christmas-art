@@ -136,9 +136,9 @@ impl Widget for &App {
                     line.iter()
                         .enumerate()
                         .map(|(c, x)| {
-                            if r % 3 == 2 && c % 3 == 2 {
+                            if r % 3 == 1 && c % 3 == 1 {
                                 if rand::random() {
-                                    x.yellow().bold()
+                                    x.yellow().bg(Color::Rgb(0x20, 0x20, 0x05)).bold()
                                 } else {
                                     x.yellow()
                                 }
@@ -154,9 +154,9 @@ impl Widget for &App {
             .collect::<Vec<_>>();
 
         tree.append(
-            &mut (0..row_count / 4)
+            &mut (0..row_count / 8 + 1)
                 .map(|_| {
-                    "*".repeat(row_count / 8)
+                    "*".repeat(row_count / 16 * 2 + 1)
                         .fg(Color::Rgb(0x55, 0x45, 0x45))
                         .into()
                 })
