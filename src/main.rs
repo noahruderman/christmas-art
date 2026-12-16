@@ -124,7 +124,7 @@ impl Widget for &App {
 
         for s in &self.snow {
             let ch = if s.big { '*' } else { '.' };
-            if let Some(cell) = buf.cell_mut((s.x as u16, s.y as u16)) {
+            if let Some(cell) = buf.cell_mut((s.x, s.y)) {
                 cell.set_char(ch);
             }
         }
@@ -142,10 +142,9 @@ impl Widget for &App {
                                 } else {
                                     x.yellow()
                                 }
-                                .into()
                             } else {
                                 let tree_green = Color::Rgb(0x10, 0x77, 0x20);
-                                x.fg(tree_green).into()
+                                x.fg(tree_green)
                             }
                         })
                         .collect::<Vec<_>>(),
