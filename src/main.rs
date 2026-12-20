@@ -119,7 +119,12 @@ impl App {
 
 impl Widget for &App {
     fn render(self, area: Rect, buf: &mut Buffer) {
-        buf.set_style(area, Style::default().bg(Color::Black).fg(Color::White));
+        buf.set_style(
+            area,
+            Style::default()
+                .bg(Color::Rgb(0x10, 0x15, 0x30))
+                .fg(Color::White),
+        );
         let row_count = area.height as usize;
         let col_count = area.width as usize;
 
