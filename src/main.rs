@@ -121,6 +121,7 @@ impl Widget for &App {
     fn render(self, area: Rect, buf: &mut Buffer) {
         buf.set_style(area, Style::default().bg(Color::Black).fg(Color::White));
         let row_count = area.height as usize;
+        let col_count = area.width as usize;
 
         for s in &self.snow {
             let ch = if s.big { '*' } else { '.' };
@@ -152,15 +153,59 @@ impl Widget for &App {
             })
             .collect::<Vec<_>>();
 
+        let trunk_height = row_count / 8 + 1;
+        let trunk_width = row_count / 16 * 2 + 1;
         tree.append(
-            &mut (0..row_count / 8 + 1)
+            &mut (0..trunk_height)
                 .map(|_| {
-                    "*".repeat(row_count / 16 * 2 + 1)
+                    "*".repeat(trunk_width)
                         .fg(Color::Rgb(0x55, 0x45, 0x45))
                         .into()
                 })
                 .collect::<Vec<_>>(),
         );
+
+        if trunk_height >= 3 {
+            let present = vec![
+                Line::from(vec![
+                    "  ".red().underlined(),
+                    "ꝏ ".yellow(),
+                    "  ".red().underlined(),
+                ]),
+                Line::from(vec!["| ".red(), "||".yellow(), " |".red()]),
+                Line::from(vec!["|_".red(), "||".yellow(), "_|".red()]),
+            ];
+
+            let present2 = vec![
+                Line::from(vec![
+                    "  ".red().underlined(),
+                    "∞".yellow(),
+                    "  ".red().underlined(),
+                ]),
+                Line::from(vec!["|".red(), "_|_".yellow(), "|".red()]),
+                Line::from(vec!["|_".red(), "|".yellow(), "_|".red()]),
+            ];
+
+            let present_bottom = row_count / 2 + trunk_height;
+
+            for i in 0..present.len() {
+                buf.set_line(
+                    (col_count / 2 - row_count / 4 - trunk_width) as u16,
+                    (present_bottom + i - present.len()) as u16,
+                    &present[i],
+                    10,
+                );
+            }
+
+            for i in 0..present2.len() {
+                buf.set_line(
+                    (col_count / 2 + row_count / 4 + trunk_width - present2[0].width()) as u16,
+                    (present_bottom + i - present2.len()) as u16,
+                    &present2[i],
+                    10,
+                );
+            }
+        }
 
         let tree_lines = Text::from(tree);
 
