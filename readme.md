@@ -4,5 +4,5 @@ Start the program with
 ```sh
 cargo run
 ```
-For optimal experience, enlarge your terminal!
+For optimal experience, use a true-color terminal emulator and enlarge your window!
 
