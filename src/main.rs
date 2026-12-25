@@ -95,16 +95,20 @@ impl App {
     }
 
     fn tick(&mut self) {
+        const RATE: f64 = 0.15; // (0,1]
+
         for s in &mut self.snow {
-            if s.big {
-                s.y += rand::random_range(0..=2);
-            } else {
-                s.y += rand::random_range(0..=1);
+            if rand::random_bool(RATE) {
+                if s.big {
+                    s.y += rand::random_range(0..=2);
+                } else {
+                    s.y += rand::random_range(0..=1);
+                }
             }
         }
 
         for x in 0..self.size.width {
-            if rand::random_ratio(1, 20) {
+            if rand::random_bool(1.0 / 20.0 * RATE) {
                 self.snow.push(Snow {
                     x,
                     y: 0,
