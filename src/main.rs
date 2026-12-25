@@ -1,4 +1,6 @@
 use std::{
+    f64::consts::PI,
+    hash::{DefaultHasher, Hash, Hasher},
     io,
     time::{Duration, Instant},
 };
@@ -20,14 +22,24 @@ struct Snow {
     big: bool,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct App {
     exit: bool,
     snow: Vec<Snow>,
     size: Size,
+    begin_time: Instant,
 }
 
-pub struct Tree {}
+impl Default for App {
+    fn default() -> App {
+        App {
+            exit: false,
+            snow: vec![],
+            size: Size::default(),
+            begin_time: Instant::now(),
+        }
+    }
+}
 
 impl App {
     pub fn run(&mut self, terminal: &mut DefaultTerminal) -> io::Result<()> {
@@ -123,6 +135,12 @@ impl App {
 
 impl Widget for &App {
     fn render(self, area: Rect, buf: &mut Buffer) {
+        let now = Instant::now();
+        let elapsed_time = (now - self.begin_time).as_millis() as f64 / 1000.0;
+
+        // period of light blink, in seconds
+        const PERIOD: f64 = 3.0;
+
         buf.set_style(
             area,
             Style::default()
@@ -140,21 +158,34 @@ impl Widget for &App {
         }
 
         let mut tree = (0..row_count / 2)
-            .map(|r| {
-                let line = vec!["*"; r * 2 + 1];
+            .map(|row| {
+                let line = vec!["*"; row * 2 + 1];
                 Line::from(
                     line.iter()
                         .enumerate()
-                        .map(|(c, x)| {
-                            if r % 3 == 1 && c % 3 == 1 {
-                                if rand::random() {
-                                    x.yellow().bg(Color::Rgb(0x20, 0x20, 0x05)).bold()
-                                } else {
-                                    x.yellow()
-                                }
+                        .map(|(col, cell)| {
+                            if row % 3 == 1 && col % 3 == 1 {
+                                let mut hasher = DefaultHasher::new();
+                                (row, col).hash(&mut hasher);
+                                let time_offset = hasher.finish() % 256;
+
+                                // sinusoidal brightness [0,1]
+                                let brightness =
+                                    (f64::sin((elapsed_time + time_offset as f64) * PI / PERIOD)
+                                        + 1.0)
+                                        / 2.0;
+
+                                // make lights a little more bright (>1 will be clamped)
+                                let brightness = brightness + 0.15;
+
+                                let intensity = (brightness * 255.0).round_ties_even() as u8;
+                                let pulsing_yellow =
+                                    Color::Rgb(intensity, intensity, intensity / 3);
+
+                                cell.fg(pulsing_yellow)
                             } else {
                                 let tree_green = Color::Rgb(0x10, 0x77, 0x20);
-                                x.fg(tree_green)
+                                cell.fg(tree_green)
                             }
                         })
                         .collect::<Vec<_>>(),
