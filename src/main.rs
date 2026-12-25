@@ -205,6 +205,12 @@ impl Widget for &App {
                 .collect::<Vec<_>>(),
         );
 
+        let tree_offset = row_count / 8;
+        // suspicious time complexity..
+        for _ in 0..tree_offset {
+            tree.insert(0, "".into());
+        }
+
         if trunk_height >= 3 {
             let present = vec![
                 Line::from(vec![
@@ -226,7 +232,7 @@ impl Widget for &App {
                 Line::from(vec!["|_".red(), "|".yellow(), "_|".red()]),
             ];
 
-            let present_bottom = row_count / 2 + trunk_height;
+            let present_bottom = tree_offset + row_count / 2 + trunk_height;
 
             for i in 0..present.len() {
                 buf.set_line(
