@@ -44,8 +44,8 @@ impl Default for App {
 impl App {
     pub fn run(&mut self, terminal: &mut DefaultTerminal) -> io::Result<()> {
         terminal.autoresize()?;
-        self.size = terminal.size()?;
-        self.init_snow();
+        let initial_size = terminal.size()?;
+        self.on_resize(initial_size.width, initial_size.height);
 
         let tick_rate = Duration::from_millis(100);
         let mut last_tick = Instant::now();
@@ -55,7 +55,6 @@ impl App {
 
             let timeout = tick_rate.saturating_sub(last_tick.elapsed());
             if !event::poll(timeout)? {
-                self.size = terminal.size()?;
                 self.tick();
                 last_tick = Instant::now();
                 continue;
@@ -66,35 +65,24 @@ impl App {
         Ok(())
     }
 
-    fn init_snow(&mut self) {
-        for y in 0..self.size.height {
-            for x in 0..self.size.width {
-                if rand::random_ratio(1, 20) {
-                    self.snow.push(Snow {
-                        x,
-                        y,
-                        big: rand::random_bool(0.5),
-                    });
-                }
-            }
-        }
-    }
-
     fn draw(&self, frame: &mut Frame) {
         frame.render_widget(self, frame.area());
     }
 
     fn handle_events(&mut self) -> io::Result<()> {
         match event::read()? {
-            Event::Key(key_event) if key_event.kind == KeyEventKind::Press => {
-                self.handle_key_events(key_event)
-            }
+            Event::Key(key_event) => self.handle_key_events(key_event),
+            Event::Resize(cols, rows) => self.on_resize(cols, rows),
             _ => {}
         };
         Ok(())
     }
 
     fn handle_key_events(&mut self, key_event: KeyEvent) {
+        if key_event.kind != KeyEventKind::Press {
+            return;
+        }
+
         match (key_event.modifiers, key_event.code) {
             (_, KeyCode::Esc | KeyCode::Char('q')) => self.exit(),
             (KeyModifiers::CONTROL, KeyCode::Char('c')) => self.exit(),
@@ -104,6 +92,41 @@ impl App {
 
     fn exit(&mut self) {
         self.exit = true;
+    }
+
+    fn on_resize(&mut self, cols: u16, rows: u16) {
+        if self.size.width > cols {
+            self.snow.retain(|s| s.x < cols);
+            self.size.width = cols;
+        }
+        if self.size.height > rows {
+            self.snow.retain(|s| s.y < rows);
+            self.size.height = rows;
+        }
+
+        let add_snow = |app: &mut App, x1: u16, y1: u16, x2: u16, y2: u16| {
+            for y in y1..y2 {
+                for x in x1..x2 {
+                    if rand::random_ratio(1, 20) {
+                        app.snow.push(Snow {
+                            x,
+                            y,
+                            big: rand::random_bool(0.5),
+                        });
+                    }
+                }
+            }
+        };
+
+        if self.size.width < cols {
+            add_snow(self, self.size.width, 0, cols, self.size.height);
+            self.size.width = cols;
+        }
+
+        if self.size.height < rows {
+            add_snow(self, 0, self.size.height, self.size.width, rows);
+            self.size.height = rows;
+        }
     }
 
     fn tick(&mut self) {
