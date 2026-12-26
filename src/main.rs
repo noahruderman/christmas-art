@@ -5,7 +5,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind};
+use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use ratatui::{
     DefaultTerminal, Frame,
     buffer::Buffer,
@@ -95,9 +95,9 @@ impl App {
     }
 
     fn handle_key_events(&mut self, key_event: KeyEvent) {
-        match key_event.code {
-            KeyCode::Char('q') => self.exit(),
-            KeyCode::Char('t') => self.tick(),
+        match (key_event.modifiers, key_event.code) {
+            (_, KeyCode::Esc | KeyCode::Char('q')) => self.exit(),
+            (KeyModifiers::CONTROL, KeyCode::Char('c')) => self.exit(),
             _ => {}
         }
     }
