@@ -187,14 +187,14 @@ impl Widget for &App {
                     line.iter()
                         .enumerate()
                         .map(|(col, cell)| {
-                            if row % 3 == 1 && col % 3 == 1 {
-                                let mut hasher = DefaultHasher::new();
-                                (row, col).hash(&mut hasher);
-                                let time_offset = hasher.finish() % 256;
+                            let mut hasher = DefaultHasher::new();
+                            (row, col).hash(&mut hasher);
+                            let cell_hash = hasher.finish() % 256;
 
+                            if row % 3 == 1 && col % 3 == 1 {
                                 // sinusoidal brightness [0,1]
                                 let brightness =
-                                    (f64::sin((elapsed_time + time_offset as f64) * PI / PERIOD)
+                                    (f64::sin((elapsed_time + cell_hash as f64) * PI / PERIOD)
                                         + 1.0)
                                         / 2.0;
 
@@ -206,6 +206,9 @@ impl Widget for &App {
                                     Color::Rgb(intensity, intensity, intensity / 3);
 
                                 cell.fg(pulsing_yellow)
+                            } else if row % 3 != 1 && cell_hash % 16 == 4 {
+                                let ornament_red = Color::Rgb(0x90, 0x30, 0x30);
+                                "o".fg(ornament_red)
                             } else {
                                 let tree_green = Color::Rgb(0x10, 0x77, 0x20);
                                 cell.fg(tree_green)
