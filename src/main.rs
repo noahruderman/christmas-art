@@ -238,7 +238,7 @@ impl Widget for &App {
         }
 
         if trunk_height >= 3 {
-            let present = vec![
+            let present1 = [
                 Line::from(vec![
                     "  ".red().underlined(),
                     "ꝏ ".yellow(),
@@ -248,7 +248,7 @@ impl Widget for &App {
                 Line::from(vec!["|_".red(), "||".yellow(), "_|".red()]),
             ];
 
-            let present2 = vec![
+            let present2 = [
                 Line::from(vec![
                     "  ".red().underlined(),
                     "∞".yellow(),
@@ -260,22 +260,26 @@ impl Widget for &App {
 
             let present_bottom = tree_offset + row_count / 2 + trunk_height;
 
-            for i in 0..present.len() {
-                buf.set_line(
-                    (col_count / 2 - row_count / 4 - trunk_width) as u16,
-                    (present_bottom + i - present.len()) as u16,
-                    &present[i],
-                    10,
-                );
-            }
+            // TODO: this if statement ensures present1.x >= 0, but we should handle this better
+            // ie. move the present closer to the tree trunk if screen width is very narrow
+            if col_count / 2 >= row_count / 4 + trunk_width {
+                for i in 0..present1.len() {
+                    buf.set_line(
+                        (col_count / 2 - row_count / 4 - trunk_width) as u16,
+                        (present_bottom + i - present1.len()) as u16,
+                        &present1[i],
+                        10,
+                    );
+                }
 
-            for i in 0..present2.len() {
-                buf.set_line(
-                    (col_count / 2 + row_count / 4 + trunk_width - present2[0].width()) as u16,
-                    (present_bottom + i - present2.len()) as u16,
-                    &present2[i],
-                    10,
-                );
+                for i in 0..present2.len() {
+                    buf.set_line(
+                        (col_count / 2 + row_count / 4 + trunk_width - present2[0].width()) as u16,
+                        (present_bottom + i - present2.len()) as u16,
+                        &present2[i],
+                        10,
+                    );
+                }
             }
         }
 
