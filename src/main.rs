@@ -15,14 +15,13 @@ use ratatui::{
     widgets::{Block, Paragraph, Widget},
 };
 
-#[derive(Debug, Default)]
+#[derive(Default)]
 struct Snow {
     x: u16,
     y: u16,
     big: bool,
 }
 
-#[derive(Debug)]
 pub struct App {
     exit: bool,
     snow: Vec<Snow>,
