@@ -30,8 +30,8 @@ pub struct App {
 }
 
 impl Default for App {
-    fn default() -> App {
-        App {
+    fn default() -> Self {
+        Self {
             exit: false,
             snow: vec![],
             size: Size::default(),
